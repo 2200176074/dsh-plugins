@@ -1,0 +1,46 @@
+{
+  "name": "local-model-sync",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "模型更新",
+      "en": "Model sync"
+    },
+    "icon": "model",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "open",
+          "label": {
+            "zh": "模型更新",
+            "en": "Model sync"
+          },
+          "icon": "refresh"
+        }
+      ],
+      "panels": [
+        {
+          "id": "roster",
+          "title": "模型更新",
+          "icon": "model",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+*.bak
+*.bak-*
+*.orig
+*.pre-capalign*
+*.pre-*
+.DS_Store
+*.log

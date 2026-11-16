@@ -1,0 +1,4 @@
+# dsh-go 原生插件（非 Cordis bundle），id 与 package.json 的 name 一致
+- insert:
+    - id: local-wb-credits
+      name: local-wb-credits
