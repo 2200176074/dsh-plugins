@@ -508,6 +508,24 @@ const FALLBACK_CODEBUDDY_MODELS = [
 		}
 	},
 	{
+		id: "glm-5.4",
+		name: "GLM-5.4",
+		contextWindow: 1000000,
+		maxTokens: 32768,
+		supportsImages: true,
+		reasoning: {
+			supports: true,
+			onlyReasoning: true,
+			supportedEfforts: ["low", "high", "max"],
+			defaultEffort: "high",
+			canDisableThinking: true
+		},
+		billing: {
+			credits: "x0.69",
+			free: false
+		}
+	},
+	{
 		id: "glm-5.3",
 		name: "GLM-5.3",
 		contextWindow: 1000000,
@@ -624,7 +642,7 @@ const FALLBACK_CODEBUDDY_MODELS = [
 		reasoning: {
 			supports: true,
 			onlyReasoning: true,
-			supportedEfforts: ["low", "high", "xhigh"],
+			supportedEfforts: ["low", "high", "max"],
 			defaultEffort: "high",
 			canDisableThinking: true
 		},

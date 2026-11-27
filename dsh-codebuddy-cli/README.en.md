@@ -78,7 +78,7 @@ dsh plugin --profile web exec dsh-codebuddy-cli logout                          
 
 - Verified on the **Windows** DSH Web profile (`0.2.1-rc.2`, Node 22+); macOS and Linux follow the same directory-probing logic but are untested. Under WSL the Windows environment variables must be visible, or set `CODEBUDDY_CLI_AUTH_FILE` explicitly.
 - Relies on the CodeBuddy CLI's client interface (not an official open API); CLI updates may require plugin adjustments.
-- The model list comes from the server and is refreshed on every DSH start; if that fetch fails the plugin falls back to its built-in static list (15 models) so models are selectable from the first launch.
+- The model list comes from the server and is refreshed on every DSH start; if that fetch fails the plugin falls back to its built-in static list (16 models) so models are selectable from the first launch.
 
 ## Disclaimer
 

@@ -78,7 +78,7 @@ dsh plugin --profile web exec dsh-codebuddy-cli logout                          
 
 - 在 **Windows** 的 DSH Web profile（`0.2.1-rc.2`、Node 22+）下验证通过；macOS / Linux 走同样的目录探测逻辑但未做实测。WSL 需保证 Windows 环境变量可见，否则请用 `CODEBUDDY_CLI_AUTH_FILE` 指定实际位置。
 - 依赖 CodeBuddy CLI 的客户端接口（非官方开放 API），CLI 更新后插件可能需要随之调整。
-- 模型清单以每次启动 DSH 时拉取的服务端数据为准；拉取失败时回退到内置的静态清单（15 个模型），保证首次进入即可选模型。
+- 模型清单以每次启动 DSH 时拉取的服务端数据为准；拉取失败时回退到内置的静态清单（16 个模型），保证首次进入即可选模型。
 - 粘贴 Token 添加账号**不适用于**密码登录与企业 SSO：这两种方式都必须走浏览器交互，Token 无法替代。同时，若服务端已把该会话标记为失效（返回 `12153 Offline user session not found`），则 `access_token` 与 `refresh_token` 会一起失效，只能重新登录后再粘贴。
 - 粘贴的 Token 以明文保存在本机 `$DSH_HOME/.codebuddy-cli-accounts.json`（权限 `600`），请勿把该文件提交到版本库或分享给他人；使用他人的 Token 会消耗对方账号的额度。
 - 上游在每次刷新时**轮换 `refresh_token`，且旧值在服务端仍保持有效**。因此若同一个 `refresh_token` 被多个客户端（例如另一个脚本或另一台机器）同时使用，各方各自轮换出的新值互不知情，会持续互相作废。请确保一个账号的 Token 只被一处使用。

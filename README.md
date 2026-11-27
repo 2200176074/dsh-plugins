@@ -12,10 +12,15 @@
 - `resolveUpstreamReasoning` 折叠上游的单数 `effort` 形态（`effort` + `summary`，无 `supportedEfforts`）为完整档位梯形；原实现读成空数组，这些型号在思考深度里一个可选项都没有。
 - 新增 `REFUSES_OFF_MODEL_IDS`：声明 `canDisableThinking: true` 但线上拒绝 `off` 的型号不再提供该档位。
 - 新增 `dropRefusedReasoning`：老会话带着 `off` 出网时丢弃该字段。
-- 静态名册按实测能力值重写（15 条）。
+- 静态名册按实测能力值重写（16 条，随上游 `/v3/config` 逐项核对）。
+
+最近一次对齐（2026-11-27）：上游新增 `glm-5.4`（1M 上下文 / 32K 输出 / x0.69 / 可关思考），
+`kimi-k3-1` 的档位由 `low/high/xhigh` 变为 `low/high/max`。
 
 实测依据：`deepseek-v4.1-flash`、`deepseek-v4-pro` 发 `reasoning_effort: "off"` 返回 code 11133；
-其余 13 个型号正常；识图 15/15 全部通过（纯色 PNG 判色验证）。
+`glm-5.4`、`glm-5.2`、`kimi-k3-1`、`kimi-k2.8-preview`、`mimo-v2.6-pro` 的 `off` 实测 200，保留可关；
+单数 `effort` 形态（`mimo-v2.6-pro`）`low` 与 `xhigh` 分别实测 200，整条梯形可调；
+识图 16/16 通过（单张纯色 PNG 判色验证）。
 
 ## dsh-model-sync（模型更新）
 
