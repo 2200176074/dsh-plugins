@@ -13,6 +13,8 @@
 - 能否关思考（canDisableThinking）
 - 仅推理（onlyReasoning）
 - 默认档（defaultEffort）
+- 是否推理（supportsReasoning）
+- 促销徽章（badges）
 
 只在名字和上下文上比是历史缺陷：`onlyReasoning` 从 true 变 false、
 `canDisableThinking` 从可关变不可关，都不会被算成差异，于是「检查更新」说
@@ -43,6 +45,16 @@
   off 出网时 `dropRefusedReasoning` 会把字段删掉。
 - 单数 `effort` 形态（`mimo-v2.6-pro`）不是「只有一档」，实测整条梯形可调，
   折叠成 low/medium/high/xhigh/max。
+
+## 补丁「在位」和「生效」是两件事
+
+插件代码是引擎启动时读进内存的，之后对 `.js` 的写入只影响下一次启动。只看文件
+内容会让面板在「刚打完补丁、还没重启」时谎报已就位 —— 那时点开选型面板看到的
+仍是旧能力面。
+
+`lib/patcher.js` 的 `patchFreshness` 读插件自己写的心跳文件
+（`.codebuddy-host-heartbeat.json`，含注册时刻与 pid），拿文件 mtime 比注册时刻：
+晚 1 秒以上即判定这份代码是在当前进程载入之后写的，面板会提示先去重启。
 
 ## 面板
 

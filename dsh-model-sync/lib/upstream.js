@@ -208,6 +208,11 @@ export function diffRosters(upstream, current) {
     if (after.supportsImages !== before.supportsImages) fields.push(`图片 ${before.supportsImages ? '支持' : '不支持'} → ${after.supportsImages ? '支持' : '不支持'}`)
     if (JSON.stringify(after.efforts) !== JSON.stringify(before.efforts)) fields.push(`推理档 [${before.efforts.join(',')}] → [${after.efforts.join(',')}]`)
     // 能力级字段：名称、上下文、倍率都一样也可能能力不同，这几项必须比。
+    // supportsReasoning 决定这个型号在思考强度里有没有选项：上游把它从 true 改
+    // false 时档位数组通常一起消失，但那不是必然，只比档位会漏掉这类降级。
+    if (after.supportsReasoning !== before.supportsReasoning) fields.push(`推理 ${before.supportsReasoning ? '支持' : '不支持'} → ${after.supportsReasoning ? '支持' : '不支持'}`)
+    // 徽章是限时免费 / 夜间折扣这类促销标记，只在界面显示，但漏掉等于面板撒谎。
+    if (JSON.stringify(after.badges) !== JSON.stringify(before.badges)) fields.push(`徽章 [${before.badges.join(',')}] → [${after.badges.join(',')}]`)
     if (after.onlyReasoning !== before.onlyReasoning) fields.push(`仅推理 ${before.onlyReasoning ? '是' : '否'} → ${after.onlyReasoning ? '是' : '否'}`)
     if (after.canDisableThinking !== before.canDisableThinking) fields.push(`可关思考 ${before.canDisableThinking ? '是' : '否'} → ${after.canDisableThinking ? '是' : '否'}`)
     if (after.defaultEffort !== before.defaultEffort) fields.push(`默认档 ${before.defaultEffort || '—'} → ${after.defaultEffort || '—'}`)

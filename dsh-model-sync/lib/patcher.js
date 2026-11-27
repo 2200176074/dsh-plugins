@@ -14,7 +14,9 @@
 // 执行不会叠加，也不会因为上游插件升版把相邻代码挪了位置而失效 —— 只要函数
 // 名还在，就能重新套上。
 
-import { readFileSync, writeFileSync, copyFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, copyFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { dshHome } from './upstream.js'
 
 /** 补丁身份标记，写进文件头，便于人工确认这份文件被本插件改过。 */
 const MARKER = '/* patched-by: local-model-sync (capability alignment) */'
@@ -220,5 +222,42 @@ export function patchState(file) {
     consts: src.includes('const REFUSES_OFF_MODEL_IDS') && src.includes('const SINGULAR_EFFORT_LADDER'),
     resolve: src.includes('SINGULAR_EFFORT_LADDER.includes(reasoning["effort"])'),
     drop: src.includes('function dropRefusedReasoning(') && /dropRefusedReasoning\(obj\);/.test(src)
+  }
+}
+
+/**
+ * 补丁是否已经进了正在跑的那个进程。
+ *
+ * 磁盘上改对了不等于生效：插件代码是引擎启动时载入内存的，之后对 .js 的写入
+ * 只影响下一次启动。只看文件内容会让面板在「刚打完补丁、还没重启」时谎报
+ * 「已就位」，而那时用户点开选型面板看到的仍是旧能力面。
+ *
+ * 判据是插件自己写的心跳文件：它记录注册时刻与 pid。文件 mtime 晚于注册时刻，
+ * 说明这份代码是在当前进程载入之后才写的。
+ *
+ * @returns { registeredAtMs, fileMtimeMs, stale, pid }；心跳不存在时 stale 为 undefined（无法判断）
+ */
+export function patchFreshness(file) {
+  const heartbeat = join(dshHome(), '.codebuddy-host-heartbeat.json')
+  let doc
+  try {
+    doc = JSON.parse(readFileSync(heartbeat, 'utf8'))
+  } catch {
+    return { stale: undefined }
+  }
+  const registeredAtMs = typeof doc?.registeredAt === 'number' ? doc.registeredAt : undefined
+  if (registeredAtMs === undefined) return { stale: undefined }
+  let fileMtimeMs
+  try {
+    fileMtimeMs = statSync(file).mtimeMs
+  } catch {
+    return { stale: undefined }
+  }
+  return {
+    registeredAtMs,
+    fileMtimeMs,
+    // 留 1 秒余量：写入与注册可能落在同一秒，误报比漏报更烦人。
+    stale: fileMtimeMs > registeredAtMs + 1000,
+    pid: typeof doc?.pid === 'number' ? doc.pid : undefined
   }
 }

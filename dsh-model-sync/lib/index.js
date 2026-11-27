@@ -4,7 +4,7 @@
 // 有差异时点「对齐能力」改写名册并打运行时补丁，重启引擎后生效。
 import { fetchRoster, diffRosters, activeCredential } from './upstream.js'
 import { readInstalled, writeInstalled, pluginFile } from './installed.js'
-import { patchFile, patchState } from './patcher.js'
+import { patchFile, patchState, patchFreshness } from './patcher.js'
 
 export const name = 'local-model-sync'
 
@@ -54,12 +54,19 @@ export function apply(ctx) {
         if (current.patch !== undefined) {
           const p = current.patch
           const missing = Object.entries(p).filter(([, ok]) => !ok).map(([k]) => k)
+          // 文件在位 ≠ 进程在用。插件代码是引擎启动时读进内存的，之后写入的
+          // 只影响下次启动；这时说「已就位」等于让用户去点一个还没生效的选型面板。
+          const stale = current.fresh?.stale === true
           children.push({
             type: 'callout',
-            tone: missing.length === 0 ? 'good' : 'warn',
-            text: missing.length === 0
-              ? (en ? 'Runtime capability patch: in place (off-refusal table, singular effort fold, request-side guard).' : '运行时能力补丁：已就位（off 拒绝表、单数档位折叠、出网兜底）。')
-              : (en ? `Runtime capability patch missing: ${missing.join(', ')}` : `运行时能力补丁缺项：${missing.join('、')}`)
+            tone: missing.length > 0 ? 'warn' : stale ? 'warn' : 'good',
+            text: missing.length > 0
+              ? (en ? `Runtime capability patch missing: ${missing.join(', ')}` : `运行时能力补丁缺项：${missing.join('、')}`)
+              : stale
+                ? (en
+                    ? 'Runtime capability patch: written to disk, but the running engine loaded this file before it was patched. Restart (Settings › Engine › Restart) to make it live.'
+                    : '运行时能力补丁：已写入文件，但当前引擎进程是在打补丁之前载入这份代码的。到「设置 › 本机引擎 › 重启」重启后才真正生效。')
+                : (en ? 'Runtime capability patch: in place and live in the running engine.' : '运行时能力补丁：已就位，且已在当前运行的引擎里生效。')
           })
         }
 
@@ -115,7 +122,7 @@ export function apply(ctx) {
       data: (scope, emit) => {
         // 面板没有额外的数据绑定，视图直接读服务端状态；这里只把当前状态推一次。
         const current = entryOf(keyOf(scope))
-        emit({ phase: current.phase, patch: current.patch })
+        emit({ phase: current.phase, patch: current.patch, fresh: current.fresh })
         return () => {}
       },
 
@@ -131,10 +138,11 @@ export function apply(ctx) {
             const total = diff.added.length + diff.removed.length + diff.changed.length
             // 名册一致不代表能力一致：运行时那段解析代码是另一处。
             const patch = installed.file === undefined ? { consts: false, resolve: false, drop: false } : patchState(installed.file)
+            const fresh = installed.file === undefined ? { stale: undefined } : patchFreshness(installed.file)
             const patchOk = Object.values(patch).every(Boolean)
             state.set(id, total === 0 && patchOk
-              ? { phase: 'clear', count: installed.models.length, via, patch }
-              : { phase: 'drift', diff, total, via, patch })
+              ? { phase: 'clear', count: installed.models.length, via, patch, fresh }
+              : { phase: 'drift', diff, total, via, patch, fresh })
             return { refresh: true, toast: total === 0
               ? (patchOk ? (en ? 'Up to date' : '已是最新') : (en ? 'Roster matches; runtime patch missing' : '名册一致，运行时补丁缺项'))
               : (en ? `${total} differences found` : `发现 ${total} 处差异`) }
@@ -157,6 +165,7 @@ export function apply(ctx) {
               ? { changed: false, applied: [], backup: undefined }
               : patchFile(file)
             const patch = file === undefined ? { consts: false, resolve: false, drop: false } : patchState(file)
+            const fresh = file === undefined ? { stale: undefined } : patchFreshness(file)
             const diff = { added: [], removed: [], changed: [] }
             state.set(id, {
               phase: 'applied',
@@ -165,6 +174,7 @@ export function apply(ctx) {
               count: models.length,
               backup: patched.backup ?? backup,
               patch,
+              fresh,
               patched: patched.applied
             })
             const patchedNote = patched.changed
